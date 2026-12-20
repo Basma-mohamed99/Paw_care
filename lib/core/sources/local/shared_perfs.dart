@@ -14,6 +14,7 @@ class SharedPerfs {
       "cartItemsSaved",
       cartItems.map((e) => "${e.name}|${e.qty}").toList(),
     );
+
   }
 
   static List<CartItemModel> getSavedItemCart(
@@ -27,6 +28,7 @@ class SharedPerfs {
 
       final name = data[0];
       final qty = int.parse(data[1]);
+      print(name);
 
       final product = products.where(
             (e) => e.productName == name,
@@ -35,9 +37,7 @@ class SharedPerfs {
       if (product.isEmpty) {
         return null;
       }
-
       final selectedProduct = product.first;
-
       return CartItemModel(
         name: selectedProduct.productName,
         image: selectedProduct.image,

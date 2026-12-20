@@ -23,27 +23,31 @@ class CartItemProvider extends ChangeNotifier {
   }
 
   void increaseQuantity(CartItemModel item) {
-    item.qty++;
+    final cartItem = cartItems.firstWhere(
+          (e) => e.name == item.name,
+    );
+
+    cartItem.qty++;
+
     saveData();
     notifyListeners();
   }
-
   void decreaseQuantity(CartItemModel item) {
-    if (item.qty > 1) {
-      item.qty--;
+    final cartItem = cartItems.firstWhere(
+          (e) => e.name == item.name,
+    );
+
+    if (cartItem.qty > 1) {
+      cartItem.qty--;
     } else {
-      cartItems.remove(item);
+      cartItems.remove(cartItem);
     }
 
     saveData();
     notifyListeners();
   }
-
   void saveData()async {
    await SharedPerfs.SaveCartItems(cartItems);
   }
-  void restoreCart(List<CartItemModel> items) {
-    cartItems = items;
-    notifyListeners();
-  }
+
 }

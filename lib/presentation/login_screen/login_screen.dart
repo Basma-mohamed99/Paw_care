@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:paw_care/core/application_routes.dart';
 import 'package:paw_care/core/reusable_compents/custom_elevate_button.dart';
-
+import 'package:zego_zimkit/zego_zimkit.dart';
 import '../../core/app_assets.dart';
 import '../../core/app_colors.dart';
 import '../../core/reusable_compents/custom_text_field.dart';
@@ -243,40 +243,59 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-  signIn()async {
+
+  signIn() async {
     try {
       DialogUtils.lodingDialog(context);
-      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: emailController.text,
+
+      final credential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(
+        email: emailController.text.trim(),
         password: passwordController.text,
       );
+
+      final user = credential.user!;
+
+      final errorCode = await ZIMKit().connectUser(
+        id: user.uid,
+        name: user.displayName ?? user.email ?? user.uid,
+      );
+
+      debugPrint('ZEGO LOGIN RESULT: $errorCode');
+
+      if (!mounted) return;
+
       Navigator.pop(context);
-      Navigator.pushNamed(context,ApplicationRoutes.homeScreen);
 
-    }
-    on FirebaseAuthException catch (e) {
+      if (errorCode != 0) {
+        DialogUtils.exceptionDiloge(
+          context,
+          'ZEGO connection failed: $errorCode',
+        );
+        return;
+      }
+
+      Navigator.pushReplacementNamed(
+        context,
+        ApplicationRoutes.homeScreen,
+      );
+
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       Navigator.pop(context);
-      if (e.code == 'weak-password') {
-        DialogUtils.exceptionDiloge(context, "The password provided is too weak");
-      } else if (e.code == 'email-already-in-use') {
-        DialogUtils.exceptionDiloge(context, "'The account already exists for that email.");
-      }
-      else if (e.code == 'operation-not-allowed') {
-        DialogUtils.exceptionDiloge(context, "Registration is currently unavailable. Please try again later.");
 
+      DialogUtils.exceptionDiloge(
+        context,
+        e.message ?? e.code,
+      );
 
-      } else if (e.code == 'network-request-failed') {
-        DialogUtils.exceptionDiloge(context, "Network error. Please check your internet connection.");
-      }
-
-      else {
-        DialogUtils.exceptionDiloge(context, e.message!.toString());
-        print(e);
-      }
     } catch (e) {
+      if (!mounted) return;
       Navigator.pop(context);
+
       DialogUtils.exceptionDiloge(context, e.toString());
-      print(e);
+      debugPrint('LOGIN ERROR: $e');
     }
   }
+
 }

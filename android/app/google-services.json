@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1030017042378",
+    "project_id": "paw-care-173e0",
+    "storage_bucket": "paw-care-173e0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1030017042378:android:55ec057337e046fca93133",
+        "android_client_info": {
+          "package_name": "com.example.paw_care"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1J3VYKE41bAS9s0y-i8yla4YWEorWrhY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,40 @@
+
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "paw-care-173e0",
+          "appId": "1:1030017042378:android:55ec057337e046fca93133",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "paw-care-173e0",
+          "configurations": {
+            "android": "1:1030017042378:android:55ec057337e046fca93133",
+            "ios": "1:1030017042378:ios:d5f29a9ae4131907a93133",
+            "macos": "1:1030017042378:ios:d5f29a9ae4131907a93133",
+            "web": "1:1030017042378:web:0832d0d5ae7eee4ca93133",
+            "windows": "1:1030017042378:web:43e0df3c70c202cfa93133"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

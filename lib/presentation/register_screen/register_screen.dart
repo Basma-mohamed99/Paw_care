@@ -5,6 +5,7 @@ import 'package:paw_care/core/app_colors.dart';
 import 'package:paw_care/core/reusable_compents/custom_elevate_button.dart';
 import 'package:paw_care/core/reusable_compents/custom_text_field.dart';
 import 'package:paw_care/presentation/register_screen/widget/custom_text_style.dart';
+import 'package:zego_zimkit/zego_zimkit.dart';
 
 import '../../core/application_routes.dart';
 import '../../core/reusable_compents/dialog_utils.dart';
@@ -234,38 +235,79 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
-  createAccount()async {
+
+  createAccount() async {
     try {
       DialogUtils.lodingDialog(context);
-      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text,
+
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
         password: passwordController.text,
       );
-      FirestoreManger.adduser(UserModel(
-        email: emailController.text,
-        firstName: firstNameController.text,
-        lastName: lastNameController.text,
-        phoneNumber: phoneNumberController.text,
-        id: credential.user!.uid,
 
-      ));
+      final firstName = firstNameController.text.trim();
+      final lastName = lastNameController.text.trim();
+
+      final fullName = '$firstName $lastName';
+
+      await credential.user!.updateDisplayName(fullName);
+
+      await FirestoreManger.adduser(
+        UserModel(
+          email: emailController.text.trim(),
+          firstName: firstName,
+          lastName: lastName,
+          phoneNumber: phoneNumberController.text,
+          id: credential.user!.uid,
+        ),
+      );
+
+      final errorCode = await ZIMKit().connectUser(
+        id: credential.user!.uid,
+        name: fullName,
+      );
+
+      debugPrint('ZEGO REGISTER LOGIN: $errorCode');
+
+      if (errorCode != 0) {
+        throw Exception('ZEGO connection failed: $errorCode');
+      }
+
+      if (!mounted) return;
+
       Navigator.pop(context);
-      Navigator.pushNamed(context, ApplicationRoutes.homeScreen);
+
+      Navigator.pushNamed(
+        context,
+        ApplicationRoutes.homeScreen,
+      );
 
     } on FirebaseAuthException catch (e) {
-      Navigator.pop(context);
+      if (mounted) Navigator.pop(context);
+
       if (e.code == 'weak-password') {
-        DialogUtils.exceptionDiloge(context, "The password provided is too weak");
+        DialogUtils.exceptionDiloge(
+          context,
+          'The password provided is too weak',
+        );
       } else if (e.code == 'email-already-in-use') {
-        DialogUtils.exceptionDiloge(context, "'The account already exists for that email.''The account already exists for that email.'");}
-      else {
-        DialogUtils.exceptionDiloge(context, e.message!.toString());
+        DialogUtils.exceptionDiloge(
+          context,
+          'The account already exists for that email.',
+        );
+      } else {
+        DialogUtils.exceptionDiloge(
+          context,
+          e.message ?? e.toString(),
+        );
       }
 
     } catch (e) {
-      Navigator.pop(context);
-      DialogUtils.exceptionDiloge(context, e.toString());
-
+      if (mounted) {
+        Navigator.pop(context);
+        DialogUtils.exceptionDiloge(context, e.toString());
+      }
     }
   }
 }

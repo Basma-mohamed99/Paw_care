@@ -1,8 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:paw_care/core/app_colors.dart';
 import 'package:paw_care/provider/user_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:zego_zimkit/zego_zimkit.dart';
+
+import '../../../../core/application_routes.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -141,6 +145,13 @@ class _ProfileTabState extends State<ProfileTab> {
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       fontSize: 24.sp,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: logout,
+                    icon: const Icon(
+                      Icons.logout,
+                      color: Colors.white,
                     ),
                   ),
 
@@ -341,5 +352,25 @@ class _ProfileTabState extends State<ProfileTab> {
         ),
       ),
     );
+  }
+  Future<void> logout() async {
+    try {
+      // Logout from ZEGO
+      await ZIMKit().disconnectUser();
+
+      // Logout from Firebase
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        ApplicationRoutes.loginScreen,
+            (route) => false,
+      );
+
+    } catch (e) {
+      debugPrint('Logout Error: $e');
+    }
   }
 }

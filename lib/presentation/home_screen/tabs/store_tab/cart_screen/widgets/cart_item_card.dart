@@ -21,8 +21,7 @@ class ItemCard extends StatefulWidget {
 class _ItemCardState extends State<ItemCard> {
   @override
   Widget build(BuildContext context) {
-    CartItemProvider provider=Provider.of<CartItemProvider>(context);
-
+    final provider = context.watch<CartItemProvider>();
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: cardDecoration(),
@@ -94,12 +93,10 @@ class _ItemCardState extends State<ItemCard> {
           ),
           Column(
             children: [
-              InkWell(onTap:() {
-                provider.decreaseQuantity(widget.itemModel);
-                if(widget.itemModel.qty==0){
-                  provider.cartItems.removeWhere((e) => e.name==widget.itemModel.name,);
-                }
-              }  ,
+              InkWell(
+                onTap: () {
+                  provider.decreaseQuantity(widget.itemModel);
+                },
                 child: const _QtyButton(
                   icon: Icons.remove,
                   filled: false,

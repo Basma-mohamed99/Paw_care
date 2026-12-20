@@ -1,7 +1,9 @@
 
 import 'package:flutter/material.dart';
+import 'package:paw_care/core/application_routes.dart';
 import 'package:paw_care/core/sources/local/shared_perfs.dart';
 import 'package:paw_care/presentation/home_screen/tabs/store_tab/cart_screen/widgets/cart_item_card.dart';
+import 'package:paw_care/presentation/home_screen/tabs/store_tab/widget/empty_cart.dart';
 import 'package:paw_care/provider/cart_item_provider.dart';
 import 'package:provider/provider.dart';
 import '../../../../../models/cart_item.dart';
@@ -46,7 +48,7 @@ class _CartScreenState extends State<CartScreen> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Expanded(
+            cartItems.isEmpty? EmptyCart(): Expanded(
               child: ListView.builder(itemCount: cartItems.length,
                 itemBuilder: (context, index) =>ItemCard(itemModel: cartItems.elementAt(index)) ,
 
@@ -58,14 +60,14 @@ class _CartScreenState extends State<CartScreen> {
              OrderSummaryCard(
               subtotal: " EGP ${subTotal.toString() }",
               shipping: 'EGP 50',
-              total: " EGP ${(subTotal+50).toString()}",
+              total:subTotal==0.0? "0": " EGP ${(subTotal+50).toString()}",
             ),
 
             const SizedBox(height: 20),
 
             CheckoutButton(
               onPressed: () {
-                // Navigate to checkout screen
+                Navigator.pushNamed(context, ApplicationRoutes.checkoutScreen);
               },
             ),
           ],
