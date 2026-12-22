@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'checkout_field.dart';
@@ -12,11 +11,9 @@ class PaymentMethodSection extends StatelessWidget {
 
   final bool selectedToCredit;
   final bool selectedCashOnDelivery;
-  final bool selectedVodafone;
 
   final VoidCallback onPressToCredit;
   final VoidCallback onPressCashOnDelivery;
-  final VoidCallback onPressVodafone;
 
   const PaymentMethodSection({
     super.key,
@@ -25,10 +22,8 @@ class PaymentMethodSection extends StatelessWidget {
     required this.cvvController,
     required this.selectedToCredit,
     required this.selectedCashOnDelivery,
-    required this.selectedVodafone,
     required this.onPressToCredit,
     required this.onPressCashOnDelivery,
-    required this.onPressVodafone,
   });
 
   @override
@@ -50,15 +45,6 @@ class PaymentMethodSection extends StatelessWidget {
           selected: selectedCashOnDelivery,
           icon: Icons.payments_outlined,
           label: 'Cash on Delivery',
-        ),
-
-        const SizedBox(height: 10),
-
-        PaymentTile(
-          onPress: onPressVodafone,
-          selected: selectedVodafone,
-          icon: Icons.phone_android,
-          label: 'Vodafone Cash / Fawry',
         ),
 
         const SizedBox(height: 16),

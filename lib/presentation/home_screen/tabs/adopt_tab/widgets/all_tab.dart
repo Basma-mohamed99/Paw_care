@@ -5,15 +5,33 @@ import 'package:paw_care/source/remote/firestore_manger.dart';
 
 import 'adopt_card.dart';
 
-class AllTab extends StatelessWidget {
+class AllTab extends StatefulWidget {
   const AllTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: FirestoreManger.getAllAdopation(),
-      builder: (context, snapshot) {
+  State<AllTab> createState() => _AllTabState();
+}
 
+class _AllTabState extends State<AllTab> {
+  late Stream<List<AdopationModel>> _adoptionStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _adoptionStream = FirestoreManger.streamAllAdoption();
+  }
+
+  void _retry() {
+    setState(() {
+      _adoptionStream = FirestoreManger.streamAllAdoption();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<AdopationModel>>(
+      stream: _adoptionStream,
+      builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(),
@@ -28,7 +46,7 @@ class AllTab extends StatelessWidget {
                 const Text("Error"),
                 Text("${snapshot.error}"),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: _retry,
                   child: const Text("Try Again"),
                 ),
               ],
@@ -36,15 +54,13 @@ class AllTab extends StatelessWidget {
           );
         }
 
-        List<AdopationModel> adopation = snapshot.data ?? [];
+        final adopation = snapshot.data ?? [];
 
         if (adopation.isEmpty) {
           return const Center(
             child: Text("No Events Found"),
           );
         }
-
-        print("Events are ready to display!");
 
         return GridView.builder(
           padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 18.h),
@@ -55,7 +71,10 @@ class AllTab extends StatelessWidget {
             childAspectRatio: 0.78,
           ),
           itemCount: adopation.length,
-          itemBuilder: (context, i) =>  AdoptCard(adopationModel:adopation[i] ,),
+          itemBuilder: (context, i) => AdoptCard(
+            key: ValueKey(adopation[i].id),
+            adopationModel: adopation[i],
+          ),
         );
       },
     );

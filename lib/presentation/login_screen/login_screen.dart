@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:paw_care/core/application_routes.dart';
 import 'package:paw_care/core/reusable_compents/custom_elevate_button.dart';
 import 'package:zego_zimkit/zego_zimkit.dart';
@@ -19,9 +20,7 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  final emailRegex =
-  RegExp(r'^[\w.-]+@([\w-]+\.)+[\w-]{2,}$');
+class _LoginScreenState extends State<LoginScreen> {final emailRegex = RegExp(r'^[\w.-]+@([\w-]+\.)+[\w-]{2,}$');
   final passwordRegex = RegExp(
     r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$',
   );
@@ -140,12 +139,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     SizedBox(height: 12.h),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: Text(
-                        "Forgot Password?",
-                        style: TextStyle(
-                          color: AppColors.mintgreen,
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w700,
+                      child: InkWell(onTap: () => Navigator.pushNamed(context, ApplicationRoutes.forgetPasswordScreen),
+                        child: Text(
+                          "Forgot Password?",
+                          style: TextStyle(
+                            color: AppColors.mintgreen,
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -180,34 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     SizedBox(height: 24.h),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(14),
-                        ),
-                        padding: context.edgeInsets(vertical: 15),
-                      ),
-                      onPressed: () {},
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            AppAssets.google_icon,
-                            width: 20.w,
-                            height: 20.h,
-                          ),
-                          SizedBox(width: 10.w),
-                          Text(
-                            "Continue with Google",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                           SizedBox(height: 27.h),
 
 
@@ -297,5 +270,9 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint('LOGIN ERROR: $e');
     }
   }
+
+
+
+
 
 }

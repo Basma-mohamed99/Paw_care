@@ -49,5 +49,10 @@ class CartItemProvider extends ChangeNotifier {
   void saveData()async {
    await SharedPerfs.SaveCartItems(cartItems);
   }
+  Future<void> clearCart() async {
+    cartItems.clear();
+    await SharedPerfs.SaveCartItems(cartItems); // بتحفظ ليستة فاضية
+    notifyListeners();
+  }
 
 }

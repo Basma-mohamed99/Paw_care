@@ -40,12 +40,6 @@ class _ProfileTabState extends State<ProfileTab> {
     final email = user?.email ?? '';
     final initial = firstName.isNotEmpty ? firstName[0].toUpperCase() : '?';
 
-    // TODO: اربطيهم بالداتا الحقيقية
-    const reports = 3;
-    const adoptions = 1;
-    const orders = 8;
-    const savedPets = 4;
-
     return Container(
       color: _bg,
       child: SingleChildScrollView(
@@ -54,305 +48,188 @@ class _ProfileTabState extends State<ProfileTab> {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                _buildHeader(user == null, fullName, email, initial),
+                _buildHeader(),
                 Positioned(
                   left: 0,
                   right: 0,
-                  bottom: -40.h,
-                  child: _buildStatsCard(reports, adoptions, orders),
+                  bottom: -70.h,
+                  child: Center(child: _buildAvatar(initial)),
                 ),
               ],
             ),
-            SizedBox(height: 56.h),
-
-            // ───────── Menu
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
-              child: Column(
-                children: [
-                  _menuTile(
-                    highlighted: true,
-                    leading: Container(
-                      width: 48.r,
-                      height: 48.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.mintgreen,
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: Icon(Icons.add, color: Colors.white, size: 26.sp),
-                    ),
-                    title: 'List a Pet for Adoption',
-                    subtitle: 'Create a new adoption listing',
-                    onTap: () {
-                      // TODO: navigate
-                    },
-                  ),
-                  SizedBox(height: 12.h),
-                  _menuTile(
-                    leading: _emojiBox('🆘'),
-                    title: 'My Rescue Reports',
-                    subtitle: '$reports reports submitted',
-                    onTap: () {},
-                  ),
-                  SizedBox(height: 12.h),
-                  _menuTile(
-                    leading: _emojiBox('🐾'),
-                    title: 'My Adoption Requests',
-                    subtitle: '$adoptions pending approval',
-                    onTap: () {},
-                  ),
-                  SizedBox(height: 12.h),
-                  _menuTile(
-                    leading: _emojiBox('📦'),
-                    title: 'Order History',
-                    subtitle: '$orders past orders',
-                    onTap: () {},
-                  ),
-                  SizedBox(height: 12.h),
-                  _menuTile(
-                    leading: _emojiBox('❤️'),
-                    title: 'Saved Pets',
-                    subtitle: '$savedPets pets saved',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
+            SizedBox(height: 90.h),
+            _buildInfoCard(user == null, fullName, email),
+            SizedBox(height: 24.h),
+            _buildLogoutButton(),
+            SizedBox(height: 24.h),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(
-      bool loading, String fullName, String email, String initial) {
+  Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      color: AppColors.mintgreen,
-      padding: EdgeInsets.only(bottom: 64.h),
+      decoration: BoxDecoration(
+        color: AppColors.mintgreen,
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(36.r),
+        ),
+      ),
+      padding: EdgeInsets.only(bottom: 90.h),
       child: SafeArea(
         bottom: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'My Profile',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 24.sp,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: logout,
-                    icon: const Icon(
-                      Icons.logout,
-                      color: Colors.white,
-                    ),
-                  ),
-
-                ],
+          child: Center(
+            child: Text(
+              'My Profile',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 24.sp,
               ),
-              SizedBox(height: 20.h),
-              Row(
-                children: [
-                  Container(
-                    width: 80.r,
-                    height: 80.r,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.25),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.6),
-                        width: 3,
-                      ),
-                    ),
-                    child: Text(
-                      initial,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 34.sp,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 16.w),
-                  Expanded(
-                    child: loading
-                        ? const Align(
-                      alignment: Alignment.centerLeft,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    )
-                        : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 22.sp,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
-                            fontSize: 13.sp,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10.w, vertical: 4.h),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.25),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
-                          child: Text(
-                            'Pet Owner',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // ───────────────────────── Stats card
-  Widget _buildStatsCard(int reports, int adoptions, int orders) {
+  Widget _buildAvatar(String initial) {
     return Container(
+      width: 120.r,
+      height: 120.r,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        border: Border.all(color: _lightTeal, width: 5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Container(
+        width: 96.r,
+        height: 96.r,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.mintgreen,
+        ),
+        child: Text(
+          initial,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 44.sp,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(bool loading, String fullName, String email) {
+    return Container(
+      width: double.infinity,
       margin: EdgeInsets.symmetric(horizontal: 20.w),
-      padding: EdgeInsets.symmetric(vertical: 18.h),
+      padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 20.w),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withOpacity(0.06),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: loading
+          ? const Center(
+        child: CircularProgressIndicator(color: AppColors.mintgreen),
+      )
+          : Column(
         children: [
-          _stat('$reports', 'Reports'),
-          _stat('$adoptions', 'Adoptions'),
-          _stat('$orders', 'Orders'),
+          Text(
+            fullName,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: _dark,
+              fontWeight: FontWeight.w800,
+              fontSize: 22.sp,
+            ),
+          ),
+          SizedBox(height: 14.h),
+          Container(
+            padding:
+            EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: _lightTeal,
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.email_outlined,
+                    color: AppColors.mintgreen, size: 18.sp),
+                SizedBox(width: 8.w),
+                Flexible(
+                  child: Text(
+                    email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _grey,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _stat(String value, String label) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            color: AppColors.mintgreen,
-            fontSize: 24.sp,
-            fontWeight: FontWeight.w800,
+  Widget _buildLogoutButton() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: SizedBox(
+        width: double.infinity,
+        height: 54.h,
+        child: OutlinedButton.icon(
+          onPressed: logout,
+          icon: Icon(Icons.logout, color: Colors.redAccent, size: 22.sp),
+          label: Text(
+            'Logout',
+            style: TextStyle(
+              color: Colors.redAccent,
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
-        SizedBox(height: 2.h),
-        Text(label, style: TextStyle(color: _grey, fontSize: 13.sp)),
-      ],
-    );
-  }
-
-  // ───────────────────────── Menu pieces
-  Widget _emojiBox(String emoji) {
-    return Container(
-      width: 48.r,
-      height: 48.r,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: _lightTeal,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: Text(emoji, style: TextStyle(fontSize: 22.sp)),
-    );
-  }
-
-  Widget _menuTile({
-    required Widget leading,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    bool highlighted = false,
-  }) {
-    return Material(
-      color: highlighted ? _lightTeal : Colors.white,
-      elevation: highlighted ? 0 : 1,
-      shadowColor: Colors.black26,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-        side: BorderSide(
-          color: highlighted ? AppColors.mintgreen : Colors.transparent,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20.r),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(14.r),
-          child: Row(
-            children: [
-              leading,
-              SizedBox(width: 14.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: highlighted ? AppColors.mintgreen : _dark,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      style: TextStyle(color: _grey, fontSize: 12.sp),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: _grey, size: 24.sp),
-            ],
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            side: const BorderSide(color: Colors.redAccent, width: 1.2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.r),
+            ),
           ),
         ),
       ),
     );
   }
+
   Future<void> logout() async {
     try {
       // Logout from ZEGO
@@ -368,7 +245,6 @@ class _ProfileTabState extends State<ProfileTab> {
         ApplicationRoutes.loginScreen,
             (route) => false,
       );
-
     } catch (e) {
       debugPrint('Logout Error: $e');
     }

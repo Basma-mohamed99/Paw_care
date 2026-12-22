@@ -4,22 +4,6 @@ import 'package:zego_zimkit/zego_zimkit.dart';
 import 'package:zego_zim/zego_zim.dart';
 class ChatManager {
 
-  // Connect Firebase user to ZEGOCLOUD
-  static Future<void> connectUser({
-    required String userName,
-  }) async {
-
-    final firebaseUser = FirebaseAuth.instance.currentUser;
-
-    if (firebaseUser == null) {
-      throw Exception('User is not logged in');
-    }
-
-    await ZIMKit().connectUser(
-      id: firebaseUser.uid,
-      name: userName,
-    );
-  }
 
 
   static Future<void> openChat({

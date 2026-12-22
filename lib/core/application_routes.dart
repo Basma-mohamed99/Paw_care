@@ -11,4 +11,5 @@ abstract final class ApplicationRoutes {
   static const String DetailsScreen ="DetailsScreen";
   static const String AdopationDetailsScreen ="AdopationDetailsScreen";
   static const String GoogleMapScreen ="GoogleMapScreen";
+  static const String forgetPasswordScreen ="ForgetPasswordScreen";
 }

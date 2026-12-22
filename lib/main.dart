@@ -12,6 +12,7 @@ import 'package:paw_care/presentation/home_screen/tabs/rescue_tap/widgets/google
 import 'package:paw_care/presentation/home_screen/tabs/store_tab/cart_screen/cart_screen.dart';
 import 'package:paw_care/presentation/home_screen/tabs/store_tab/checkout_Screen/checkout_screen.dart';
 import 'package:paw_care/presentation/home_screen/tabs/store_tab/widget/categoer_details_screen.dart';
+import 'package:paw_care/presentation/login_screen/forget_password_screen/forget_password_screen.dart';
 import 'package:paw_care/presentation/on_bording_screen/on_bording_screen.dart';
 import 'package:paw_care/provider/All_product_json_provider.dart';
 import 'package:paw_care/provider/cart_item_provider.dart';
@@ -96,6 +97,7 @@ class MyApp extends StatelessWidget {
               ApplicationRoutes.DetailsScreen: (context) => DetailsScreen(),
               ApplicationRoutes.AdopationDetailsScreen: (context) => AdopationDetailsScreen(),
               ApplicationRoutes.GoogleMapScreen: (context) => GoogleMapScreen(),
+              ApplicationRoutes.forgetPasswordScreen: (context) => ForgetPasswordScreen(),
             },
           
             initialRoute: FirebaseAuth.instance.currentUser==null

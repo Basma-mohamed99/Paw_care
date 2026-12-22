@@ -1,8 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:paw_care/models/delivery_model.dart';
 import 'package:paw_care/models/payment_model.dart';
+import 'package:paw_care/presentation/home_screen/tabs/store_tab/checkout_Screen/widgets/card_validator.dart';
 import 'package:paw_care/presentation/home_screen/tabs/store_tab/checkout_Screen/widgets/checkout_colors.dart';
+import 'package:paw_care/provider/cart_item_provider.dart';
+import 'package:provider/provider.dart';
 
 import 'widgets/checkout_header.dart';
 import 'widgets/delivery_info_section.dart';
@@ -20,7 +22,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   DeliveryModel? deliveryModel;
   CardModel? cardModel;
 
-  bool selectedVodafone = false;
   bool selectedToCredit = false;
   bool selectedCashOnDelivery = false;
 
@@ -38,29 +39,67 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() {
       selectedToCredit = true;
       selectedCashOnDelivery = false;
-      selectedVodafone = false;
     });
   }
 
-  // اختيار Cash
   void onPressCashOnDelivery() {
     setState(() {
       selectedCashOnDelivery = true;
       selectedToCredit = false;
-      selectedVodafone = false;
     });
   }
 
-  // اختيار Vodafone Cash
-  void onPressVodafone() {
-    setState(() {
-      selectedVodafone = true;
-      selectedToCredit = false;
-      selectedCashOnDelivery = false;
-    });
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
   }
 
-  void placeOrder() {
+  Future<void> _clearCart() async {
+    await context.read<CartItemProvider>().clearCart();
+  }
+
+  void _clearForm() {
+    fullNameController.clear();
+    addressController.clear();
+    cityController.clear();
+    postalCodeController.clear();
+    phoneController.clear();
+
+    cardNumberController.clear();
+    expiryDateController.clear();
+    cvvController.clear();
+
+    cardModel = null;
+  }
+
+  Future<void> placeOrder() async {
+    if (!selectedToCredit && !selectedCashOnDelivery) {
+      _showError('Please choose a payment method');
+      return;
+    }
+
+    if (selectedToCredit) {
+      final error = CardValidators.cardNumber(cardNumberController.text) ??
+          CardValidators.expiryDate(expiryDateController.text) ??
+          CardValidators.cvv(cvvController.text);
+
+      if (error != null) {
+        _showError(error);
+        return;
+      }
+
+      cardModel = CardModel(
+        cardNumber: cardNumberController.text.replaceAll(RegExp(r'[\s-]'), ''),
+        expiryDate: expiryDateController.text.trim(),
+        cvv: cvvController.text.trim(),
+      );
+    } else {
+      cardModel = null;
+    }
+
     deliveryModel = DeliveryModel(
       fullName: fullNameController.text.trim(),
       address: addressController.text.trim(),
@@ -69,18 +108,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       phoneNumber: phoneController.text.trim(),
     );
 
-    if (selectedToCredit) {
-      cardModel = CardModel(
-        cardNumber: cardNumberController.text.trim(),
-        expiryDate: expiryDateController.text.trim(),
-        cvv: cvvController.text.trim(),
-      );
+    // TODO: ابعتي الأوردر للـ backend هنا واستني النتيجة قبل اللي تحت
 
-      print(cardModel!.cardNumber);
+    await _clearCart();
+    _clearForm();
+
+    if (!mounted) return;
+
+    // نمسك الـ messenger قبل الرجوع علشان السنك بار يفضل ظاهر بعد الـ pop
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context); // يرجع للكارت (وهتبقى فاضية)
     }
 
-    print(deliveryModel?.fullName);
-
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Order placed successfully 🎉'),
+          backgroundColor: Colors.green,
+        ),
+      );
   }
 
   @override
@@ -124,14 +173,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   cardNumberController: cardNumberController,
                   expiryDateController: expiryDateController,
                   cvvController: cvvController,
-
                   selectedToCredit: selectedToCredit,
                   selectedCashOnDelivery: selectedCashOnDelivery,
-                  selectedVodafone: selectedVodafone,
-
                   onPressToCredit: onPressToCredit,
                   onPressCashOnDelivery: onPressCashOnDelivery,
-                  onPressVodafone: onPressVodafone,
                 ),
               ],
             ),

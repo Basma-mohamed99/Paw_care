@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:paw_care/presentation/home_screen/tabs/chat_tab/chat_manger.dart';
 
 import '../../../../../models/adopation_model.dart';
 import '../../../../../source/remote/firestore_manger.dart';
@@ -55,16 +56,49 @@ class _AdopationDetailsScreenState
   }
 
   // Chat
-  void onChat() {
-    // TODO: Open chat
+  // Open chat with pet owner
+  Future<void> onChat() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final receiverId = pet?.userId;
+
+    if (currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please login first')),
+      );
+      return;
+    }
+
+    if (receiverId == null || receiverId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Owner information is unavailable'),
+        ),
+      );
+      return;
+    }
+
+    if (currentUser.uid == receiverId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This is your own listing')),
+      );
+      return;
+    }
+
+    try {
+      await ChatManager.openChat(
+        context: context,
+        receiverId: receiverId,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open chat: $e')),
+      );
+    }
   }
 
-  // Favorite
-  void onFavorite() {
-    setState(() {
-      isFavorite = !isFavorite;
-    });
-  }
+
 
   // Check if current user owns this post
   bool get canDelete {
@@ -235,6 +269,11 @@ class _AdopationDetailsScreenState
 
                         SizedBox(height: 14.h),
 
+                        // Location
+                        _locationCard(p),
+
+                        SizedBox(height: 14.h),
+
                         _aboutCard(p),
 
                         if (canDelete)
@@ -320,26 +359,6 @@ class _AdopationDetailsScreenState
             ),
 
             // Favorite button
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + 8.h,
-              right: 16.w,
-              child: IconButton(
-                onPressed: onFavorite,
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite
-                      : Icons.favorite_border,
-                  size: 20.r,
-                ),
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black38,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-              ),
-            ),
 
             // Pet name and breed
             Positioned(
@@ -435,6 +454,53 @@ class _AdopationDetailsScreenState
               fontWeight: FontWeight.bold,
               color: const Color(0xFF2F7D57),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Location card
+  Widget _locationCard(AdopationModel p) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.r),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Location',
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Row(
+            children: [
+              Icon(
+                Icons.location_on,
+                size: 20.r,
+                color: AdopationDetailsScreen._primary,
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  p.location.trim().isEmpty
+                      ? 'Location not available'
+                      : p.location,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: AdopationDetailsScreen._grey,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

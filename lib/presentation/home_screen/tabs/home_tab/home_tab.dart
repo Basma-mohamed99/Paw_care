@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/svg.dart';
@@ -8,19 +9,8 @@ import '../../../../core/custom_text_style.dart';
 import '../../../../models/model_of_container_catogeris.dart';
 import '../../widgets/custom_grid_containers_cattegoeris.dart';
 
-// ───────── Placeholder data (استبدليهم بالموديلز الحقيقية) ─────────
-class _RescueCase {
-  final String title, image, status, urgency, city;
-  const _RescueCase(this.title, this.image, this.status, this.urgency, this.city);
-}
-
-class _AdoptPet {
-  final String name, breed, info, image;
-  const _AdoptPet(this.name, this.breed, this.info, this.image);
-}
-
 class HomeTab extends StatelessWidget {
-  /// اختياري: بيغيّر التاب في HomeScreen (0 Home, 1 Rescue, 2 Adopt, 3 Store, 4 Chat, 5 Profile)
+  /// بيغيّر التاب في HomeScreen (1 Rescue, 2 Adopt, 3 Store)
   final ValueChanged<int>? onTabSelected;
 
   const HomeTab({super.key, this.onTabSelected});
@@ -28,17 +18,11 @@ class HomeTab extends StatelessWidget {
   static const _dark = Color(0xFF16302E);
   static const _grey = Color(0xFF7A8B89);
 
-  // TODO: حطي لينكات الصور الحقيقية
-  static const _rescueCases = [
-    _RescueCase('Stray Dog', '', 'Reported', 'High', 'Cairo'),
-    _RescueCase('Injured Cat', '', 'In Progress', 'Medium', 'Giza'),
-  ];
-
-  static const _adoptPets = [
-    _AdoptPet('Buddy', 'Golden Retriever Mix', '2 years · Male', ''),
-    _AdoptPet('Luna', 'Persian Mix', '1 year · Female', ''),
-    _AdoptPet('Max', 'Labrador Mix', '3 years · Male', ''),
-  ];
+  // أول 3 بوستات بس
+  static final _rescueStream =
+  FirebaseFirestore.instance.collection('Rescue').limit(3).snapshots();
+  static final _adoptStream =
+  FirebaseFirestore.instance.collection('Adoption').limit(3).snapshots();
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +30,7 @@ class HomeTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ───────── Header (بتاعك + خانة البحث)
+          // ───────── Header
           Container(
             color: AppColors.mintgreen,
             width: double.infinity,
@@ -66,40 +50,10 @@ class HomeTab extends StatelessWidget {
                               style: AppTextStyle.whiteNunito,
                               textAlign: TextAlign.start,
                             ),
-                            FittedBox(
-                              child: Text(
-                                "Basma 👋",
-                                style: AppTextStyle.whiteOutfit,
-                              ),
-                            ),
                           ],
                         ),
                         const Spacer(),
-                        SvgPicture.asset(AppAssets.fcm),
                       ],
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(15.w, 0, 15.w, 20.h),
-                    child: TextField(
-                      style: const TextStyle(color: Colors.white),
-                      cursorColor: Colors.white,
-                      decoration: InputDecoration(
-                        hintText: 'Search animals, products...',
-                        hintStyle: TextStyle(
-                          color: Colors.white.withOpacity(0.75),
-                          fontSize: 14.sp,
-                        ),
-                        prefixIcon: Icon(Icons.search,
-                            color: Colors.white.withOpacity(0.9)),
-                        filled: true,
-                        fillColor: Colors.white.withOpacity(0.2),
-                        contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16.r),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -108,7 +62,7 @@ class HomeTab extends StatelessWidget {
           ),
           SizedBox(height: 20.h),
 
-          // ───────── Quick Actions (بتاعك)
+          // ───────── Quick Actions
           Padding(
             padding: context.edgeInsets(horizontal: 10),
             child: Column(
@@ -137,36 +91,18 @@ class HomeTab extends StatelessWidget {
           ),
           SizedBox(height: 22.h),
 
-          // ───────── Active Rescue Cases
+          // ───────── Active Rescue Cases (أول 3)
           _sectionTitle(context, 'Active Rescue Cases',
               onSeeAll: () => onTabSelected?.call(1)),
           SizedBox(height: 12.h),
-          SizedBox(
-            height: 215.h,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 10.w),
-              itemCount: _rescueCases.length,
-              separatorBuilder: (_, __) => SizedBox(width: 14.w),
-              itemBuilder: (_, i) => _rescueCard(_rescueCases[i]),
-            ),
-          ),
+
           SizedBox(height: 22.h),
 
-          // ───────── Ready for Adoption
+          // ───────── Ready for Adoption (أول 3)
           _sectionTitle(context, 'Ready for Adoption',
               onSeeAll: () => onTabSelected?.call(2)),
           SizedBox(height: 12.h),
-          SizedBox(
-            height: 225.h,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 10.w),
-              itemCount: _adoptPets.length,
-              separatorBuilder: (_, __) => SizedBox(width: 14.w),
-              itemBuilder: (_, i) => _adoptCard(_adoptPets[i]),
-            ),
-          ),
+
           SizedBox(height: 22.h),
 
           // ───────── Shop banner
@@ -176,6 +112,20 @@ class HomeTab extends StatelessWidget {
       ),
     );
   }
+
+  // ───────────────────────── Helpers
+  String _pick(Map<String, dynamic> data, List<String> keys,
+      {String fallback = ''}) {
+    for (final k in keys) {
+      final v = data[k];
+      if (v != null && v.toString().trim().isNotEmpty) {
+        return v.toString().trim();
+      }
+    }
+    return fallback;
+  }
+
+
 
   // ───────────────────────── Section title
   Widget _sectionTitle(BuildContext context, String title,
@@ -211,7 +161,7 @@ class HomeTab extends StatelessWidget {
       color: const Color(0xFFDDE8E6),
       child: const Icon(Icons.pets, color: Colors.white, size: 40),
     );
-    if (url.isEmpty) return placeholder;
+    if (!url.startsWith('http')) return placeholder;
     return Image.network(
       url,
       height: height,
@@ -234,13 +184,20 @@ class HomeTab extends StatelessWidget {
   );
 
   // ───────────────────────── Rescue card
-  Widget _rescueCard(_RescueCase c) {
-    final inProgress = c.status == 'In Progress';
+  Widget _rescueCard(Map<String, dynamic> d) {
+    final title = _pick(d, ['title', 'name', 'animalType', 'type'],
+        fallback: 'Rescue case');
+    final image = _pick(d, ['image', 'imageUrl', 'imageURL', 'photo', 'photoUrl']);
+    final status = _pick(d, ['status'], fallback: 'Reported');
+    final urgency = _pick(d, ['urgency', 'priority'], fallback: 'Medium');
+    final city = _pick(d, ['city', 'location', 'address']);
+
+    final inProgress = status == 'In Progress';
     final chipBg =
     inProgress ? const Color(0xFFE3EEFB) : const Color(0xFFFEEBDD);
     final chipText =
     inProgress ? const Color(0xFF3B7DD8) : const Color(0xFFE8873A);
-    final dotColor = switch (c.urgency) {
+    final dotColor = switch (urgency) {
       'High' => const Color(0xFFE76F51),
       'Medium' => const Color(0xFFF4A261),
       _ => const Color(0xFF57CC99),
@@ -253,7 +210,7 @@ class HomeTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _netImage(c.image, height: 110.h),
+          _netImage(image, height: 110.h),
           Padding(
             padding: EdgeInsets.all(12.r),
             child: Column(
@@ -264,7 +221,8 @@ class HomeTab extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        c.title,
+                        title,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _dark,
@@ -273,6 +231,7 @@ class HomeTab extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(width: 6.w),
                     Container(
                       padding: EdgeInsets.symmetric(
                           horizontal: 10.w, vertical: 5.h),
@@ -281,7 +240,7 @@ class HomeTab extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
-                        c.status,
+                        status,
                         style: TextStyle(
                           color: chipText,
                           fontSize: 11.sp,
@@ -301,9 +260,13 @@ class HomeTab extends StatelessWidget {
                       BoxDecoration(color: dotColor, shape: BoxShape.circle),
                     ),
                     SizedBox(width: 6.w),
-                    Text(
-                      '${c.urgency} · ${c.city}',
-                      style: TextStyle(color: _grey, fontSize: 12.sp),
+                    Expanded(
+                      child: Text(
+                        city.isEmpty ? urgency : '$urgency · $city',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _grey, fontSize: 12.sp),
+                      ),
                     ),
                   ],
                 ),
@@ -316,7 +279,15 @@ class HomeTab extends StatelessWidget {
   }
 
   // ───────────────────────── Adoption card
-  Widget _adoptCard(_AdoptPet p) {
+  Widget _adoptCard(Map<String, dynamic> d) {
+    final name = _pick(d, ['name', 'petName', 'animalName', 'title'],
+        fallback: 'Pet');
+    final breed = _pick(d, ['breed', 'animalType', 'type']);
+    final age = _pick(d, ['age']);
+    final gender = _pick(d, ['gender', 'sex']);
+    final info = [age, gender].where((e) => e.isNotEmpty).join(' · ');
+    final image = _pick(d, ['image', 'imageUrl', 'imageURL', 'photo', 'photoUrl']);
+
     return Container(
       width: 150.w,
       decoration: _cardDecoration,
@@ -324,34 +295,40 @@ class HomeTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _netImage(p.image, height: 120.h),
+          _netImage(image, height: 120.h),
           Padding(
             padding: EdgeInsets.all(12.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  p.name,
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _dark,
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 3.h),
-                Text(
-                  p.breed,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: _grey, fontSize: 12.sp),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  p.info,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: _grey, fontSize: 12.sp),
-                ),
+                if (breed.isNotEmpty) ...[
+                  SizedBox(height: 3.h),
+                  Text(
+                    breed,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: _grey, fontSize: 12.sp),
+                  ),
+                ],
+                if (info.isNotEmpty) ...[
+                  SizedBox(height: 2.h),
+                  Text(
+                    info,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: _grey, fontSize: 12.sp),
+                  ),
+                ],
               ],
             ),
           ),

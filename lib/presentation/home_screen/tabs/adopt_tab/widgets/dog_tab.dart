@@ -5,15 +5,34 @@ import '../../../../../models/adopation_model.dart';
 import '../../../../../source/remote/firestore_manger.dart';
 import 'adopt_card.dart';
 
-class DogTab extends StatelessWidget {
+class DogTab extends StatefulWidget {
   const DogTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: FirestoreManger.getTypeAdopation("Dog"),
-      builder: (context, snapshot) {
+  State<DogTab> createState() => _DogTabState();
+}
 
+class _DogTabState extends State<DogTab> {
+  // بنحفظ الـ stream مرة واحدة عشان ما يتعملش من جديد مع كل rebuild
+  late Stream<List<AdopationModel>> _adoptionStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _adoptionStream = FirestoreManger.streamTypeAdoption("Dog");
+  }
+
+  void _retry() {
+    setState(() {
+      _adoptionStream = FirestoreManger.streamTypeAdoption("Dog");
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<AdopationModel>>(
+      stream: _adoptionStream,
+      builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(),
@@ -28,7 +47,7 @@ class DogTab extends StatelessWidget {
                 const Text("Error"),
                 Text("${snapshot.error}"),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: _retry,
                   child: const Text("Try Again"),
                 ),
               ],
@@ -36,15 +55,13 @@ class DogTab extends StatelessWidget {
           );
         }
 
-        List<AdopationModel> adopation = snapshot.data ?? [];
+        final adopation = snapshot.data ?? [];
 
         if (adopation.isEmpty) {
           return const Center(
             child: Text("No Events Found"),
           );
         }
-
-        print("Events are ready to display!");
 
         return GridView.builder(
           padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 18.h),
@@ -55,7 +72,10 @@ class DogTab extends StatelessWidget {
             childAspectRatio: 0.78,
           ),
           itemCount: adopation.length,
-          itemBuilder: (context, i) =>  AdoptCard(adopationModel:adopation[i] ,),
+          itemBuilder: (context, i) => AdoptCard(
+            key: ValueKey(adopation[i].id),
+            adopationModel: adopation[i],
+          ),
         );
       },
     );

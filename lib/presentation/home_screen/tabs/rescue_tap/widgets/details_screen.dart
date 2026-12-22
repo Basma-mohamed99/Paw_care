@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:geocoding/geocoding.dart';
 
 import '../../../../../models/rescue_model.dart';
 import '../../../../../source/remote/firestore_manger.dart';
@@ -29,6 +30,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
   RescueModel? rescue;
   Uint8List? imageBytes;
 
+  // اسم المكان (بعد تحويل الإحداثيات)
+  String? address;
+  bool loadingAddress = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -38,6 +43,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
     if (args is RescueModel) {
       rescue = args;
       imageBytes = _decodeImage(args.imageUrl);
+
+      if (hasLocation) {
+        loadingAddress = true;
+        _loadAddress();
+      }
     }
   }
 
@@ -47,6 +57,38 @@ class _DetailsScreenState extends State<DetailsScreen> {
       return base64Decode(data);
     } catch (_) {
       return null;
+    }
+  }
+
+  // تحويل الـ lat/lng لاسم مكان
+  Future<void> _loadAddress() async {
+    try {
+      final places = await Geocoding().placemarkFromCoordinates(
+        rescue!.latitude!,
+        rescue!.longitude!,
+      );
+      if (places.isEmpty) return;
+
+      final p = places.first;
+      final parts = <String?>[
+        p.street,
+        p.subLocality,
+        p.locality,
+        p.administrativeArea,
+      ]
+          .whereType<String>()
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .toList();
+
+      if (mounted && parts.isNotEmpty) {
+        setState(() => address = parts.join(', '));
+      }
+    } catch (_) {
+      // لو فشل (مفيش نت مثلاً) هنعرض الإحداثيات
+    } finally {
+      if (mounted) setState(() => loadingAddress = false);
     }
   }
 
@@ -63,10 +105,13 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   bool get hasLocation => rescue?.latitude != null && rescue?.longitude != null;
 
-  String get locationText => hasLocation
-      ? 'Lat ${rescue!.latitude!.toStringAsFixed(4)} / '
-      'Lng ${rescue!.longitude!.toStringAsFixed(4)}'
-      : 'Location not available';
+  String get locationText {
+    if (!hasLocation) return 'Location not available';
+    if (address != null && address!.isNotEmpty) return address!;
+    if (loadingAddress) return 'Loading location...';
+    return 'Lat ${rescue!.latitude!.toStringAsFixed(4)} / '
+        'Lng ${rescue!.longitude!.toStringAsFixed(4)}';
+  }
 
   // "5m ago" / "2h ago" / "3d ago"
   String get timeAgo {
@@ -103,7 +148,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
     return (first + second).toUpperCase();
   }
 
-  // ====== اللوجيك (فاضي، انت هتكتبه) ======
+  // ====== اللوجيك ======
 
   Future<void> onChat() async {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -144,9 +189,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
     }
   }
 
-
   void onDelete() {
-    if(rescue!=null){
+    if (rescue != null) {
       FirestoreManger.deleteRescuePost(rescue!.id!);
     }
   }
@@ -351,12 +395,15 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         SizedBox(height: 2.h),
                         Text(
                           locationText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style:
                           TextStyle(fontSize: 12.sp, color: Colors.white),
                         ),
                       ],
                     ),
                   ),
+                  SizedBox(width: 8.w),
                   Container(
                     padding:
                     EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
@@ -441,7 +488,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
   Widget _locationBox() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 20.h),
+      padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 12.w),
       decoration: BoxDecoration(
         color: DetailsScreen._lightGreen,
         borderRadius: BorderRadius.circular(12.r),
@@ -452,6 +499,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
           SizedBox(height: 6.h),
           Text(
             locationText,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
